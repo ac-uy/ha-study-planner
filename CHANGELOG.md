@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.0] - 2026-12-02
+
+### Added
+- Special days (swimming, trips) from Study Planner 2.6.0: in the Lessons today/tomorrow sensors (`events` attribute, and added to `summary`, for example "Mates, Lengua + Natación"), in the Agenda calendar (timed when they have a time) and the Timetable calendar, and in `study_planner.get_schedule`.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

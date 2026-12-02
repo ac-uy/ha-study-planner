@@ -13,7 +13,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, SERVICE_GET_SCHEDULE
 from .coordinator import StudyPlannerCoordinator
-from .schedule import find_next, lessons, matches, resolve_day, spoken
+from .schedule import events_on, events_text, find_next, lessons, matches, resolve_day, spoken
 
 PLATFORMS = ["sensor", "calendar"]
 
@@ -59,7 +59,11 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
                     )
                 else:
                     items = matches(lessons(timetable, target), subject) if subject else lessons(timetable, target)
-                    result.update({"date": target.isoformat(), "lessons": items, "summary": spoken(items)})
+                    extra = [e for e in events_on(acc, target) if not subject or subject.casefold() in e["title"].casefold()]
+                    text = spoken(items)
+                    if extra:
+                        text = (text + " + " if text else "") + events_text(extra)
+                    result.update({"date": target.isoformat(), "lessons": items, "events": extra, "summary": text})
                 results.append(result)
 
         if not results:

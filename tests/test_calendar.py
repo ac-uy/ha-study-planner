@@ -45,7 +45,9 @@ _stub("homeassistant.core", HomeAssistant=object)
 _stub("homeassistant.helpers.device_registry", DeviceInfo=dict)
 _stub("homeassistant.helpers.entity_platform", AddEntitiesCallback=object)
 _stub("homeassistant.helpers.update_coordinator", CoordinatorEntity=_Base)
-_stub("homeassistant.util.dt")
+from datetime import timezone as _tz  # noqa: E402
+
+_stub("homeassistant.util.dt", get_default_time_zone=lambda: _tz.utc)
 
 pkg = types.ModuleType("sp_cal")
 pkg.__path__ = [str(PKG)]
@@ -80,6 +82,30 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(events[0].summary, "Clases: Mates, Lengua")
         self.assertEqual(events[0].description, "1. Mates\n3. Lengua")
         self.assertEqual(events[1].summary, "Clases: Gimnasia")
+
+    def test_special_days_in_agenda_and_timetable(self):
+        acc = {**ACC, "events": [
+            {"title": "Natación", "date": "2026-12-02", "time": "", "note": "Traer bañador"},
+            {"title": "Excursión", "date": "2026-12-04", "time": "09:30", "note": ""},
+        ]}
+        agenda = cal.agenda_events(acc, WORDS)
+        swim = [e for e in agenda if "Natación" in e.summary][0]
+        self.assertEqual((swim.start, swim.end, swim.description), (date(2026, 12, 2), date(2026, 12, 3), "Traer bañador"))
+        trip = [e for e in agenda if "Excursión" in e.summary][0]
+        self.assertEqual((trip.start.hour, trip.start.minute, (trip.end - trip.start).seconds), (9, 30, 3600))
+        self.assertEqual([e.summary for e in agenda][:2], ["⭐ Natación", "Tarea: Fracciones (Mates)"])  # 2 Dec before 3 Dec
+        days = cal.timetable_events(acc, WORDS, date(2026, 11, 30), date(2026, 12, 7))
+        wed = [e for e in days if e.start == date(2026, 12, 2)][0]
+        self.assertEqual(wed.summary, "Clases: Gimnasia + Natación")
+        self.assertIn("⭐ Natación (Traer bañador)", wed.description)
+        fri = [e for e in days if e.start == date(2026, 12, 4)][0]
+        self.assertEqual(fri.summary, "Clases: Excursión 09:30")
+
+    def test_day_of_compares_dates_and_datetimes(self):
+        from datetime import datetime
+        self.assertEqual(cal._day_of(date(2026, 12, 2)), date(2026, 12, 2))
+        self.assertEqual(cal._day_of(datetime(2026, 12, 2, 9, 30)), date(2026, 12, 2))
+        self.assertEqual(cal._day_of(datetime(2026, 12, 2, 10, 30), True), date(2026, 12, 3))
 
     def test_empty_account(self):
         self.assertEqual(cal.agenda_events({}, WORDS), [])

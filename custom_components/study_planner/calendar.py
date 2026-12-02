@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import StudyPlannerCoordinator
-from .schedule import lessons, spoken
+from .schedule import events_on, events_text, lessons, spoken
 
 MAX_RANGE_DAYS = 400
 
@@ -22,6 +22,15 @@ _TEXT = {
     "es": {"exam": "Examen", "task": "Tarea", "classes": "Clases"},
     "en": {"exam": "Exam", "task": "Task", "classes": "Classes"},
 }
+
+
+def _special(day: date, e: dict[str, Any]) -> CalendarEvent:
+    """A special day: timed (one hour) when it has a time, otherwise all day."""
+    if e.get("time"):
+        hh, mm = (int(x) for x in e["time"].split(":"))
+        start = datetime.combine(day, datetime.min.time()).replace(hour=hh, minute=mm, tzinfo=dt_util.get_default_time_zone())
+        return CalendarEvent(start=start, end=start + timedelta(hours=1), summary=f"⭐ {e['title']}", description=e.get("note") or None)
+    return _all_day(day, f"⭐ {e['title']}", e.get("note") or None)
 
 
 def _words(hass: HomeAssistant) -> dict[str, str]:
@@ -48,7 +57,25 @@ def agenda_events(acc: dict[str, Any], words: dict[str, str]) -> list[CalendarEv
             continue
         subject = f" ({task['subject']})" if task.get("subject") else ""
         events.append(_all_day(day, f"{words['task']}: {task.get('title', '')}{subject}"))
-    return sorted(events, key=lambda e: e.start)
+    for special in acc.get("events") or []:
+        try:
+            day = date.fromisoformat(special["date"])
+        except (KeyError, ValueError):
+            continue
+        if special.get("title"):
+            events.append(_special(day, special))
+    return sorted(events, key=_sort_key)
+
+
+def _day_of(value: date | datetime, is_end: bool = False) -> date:
+    """All-day events use dates, timed ones datetimes; compare both as dates (a timed end counts as its day)."""
+    if isinstance(value, datetime):
+        return value.date() + timedelta(days=1) if is_end else value.date()
+    return value
+
+
+def _sort_key(e: CalendarEvent) -> str:
+    return e.start.isoformat() if isinstance(e.start, datetime) else e.start.isoformat() + "T00:00"
 
 
 def timetable_events(acc: dict[str, Any], words: dict[str, str], start: date, end: date) -> list[CalendarEvent]:
@@ -57,9 +84,13 @@ def timetable_events(acc: dict[str, Any], words: dict[str, str], start: date, en
     day = start
     while day < end:
         items = lessons(timetable, day)
-        if items:
-            events.append(_all_day(day, f"{words['classes']}: {spoken(items)}",
-                                   "\n".join(f"{i['period']}. {i['subject']}" for i in items)))
+        extra = events_on(acc, day)
+        if items or extra:
+            text = spoken(items)
+            if extra:
+                text = (text + " + " if text else "") + events_text(extra)
+            lines = [f"{i['period']}. {i['subject']}" for i in items] + [f"⭐ {e['title']}" + (f" ({e['note']})" if e.get("note") else "") for e in extra]
+            events.append(_all_day(day, f"{words['classes']}: {text}", "\n".join(lines)))
         day += timedelta(days=1)
     return events
 
@@ -92,7 +123,7 @@ class PlannerCalendar(CoordinatorEntity[StudyPlannerCoordinator], CalendarEntity
         acc = self.coordinator.data["accounts"][self._account_key]
         words = _words(self.hass)
         if self._kind == "agenda":
-            return [e for e in agenda_events(acc, words) if e.start < end and e.end > start]
+            return [e for e in agenda_events(acc, words) if _day_of(e.start) < end and _day_of(e.end, True) > start]
         return timetable_events(acc, words, start, min(end, start + timedelta(days=MAX_RANGE_DAYS)))
 
     @property

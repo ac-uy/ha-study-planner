@@ -60,6 +60,14 @@ class ScheduleTests(unittest.TestCase):
         self.assertEqual([i["subject"] for i in schedule.matches(items, "pe")], ["PE"])
         self.assertEqual(schedule.matches(items, None), items)
 
+    def test_events_on_and_text(self):
+        acc = {"events": [{"title": "Excursión", "date": "2026-11-25", "time": "09:30"}, {"title": "Natación", "date": "2026-11-25", "time": ""},
+                          {"title": "Otro día", "date": "2026-11-26"}, {"date": "2026-11-25"}]}
+        found = schedule.events_on(acc, WED)
+        self.assertEqual([e["title"] for e in found], ["Natación", "Excursión"])
+        self.assertEqual(schedule.events_text(found), "Natación, Excursión 09:30")
+        self.assertEqual(schedule.events_on({}, WED), [])
+
     def test_find_next(self):
         found = schedule.find_next(TT, "gym", date(2026, 11, 24))
         self.assertEqual(found["date"], "2026-11-25")

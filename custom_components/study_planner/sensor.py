@@ -17,7 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import StudyPlannerCoordinator
-from .schedule import lessons, spoken
+from .schedule import events_on, events_text, lessons, spoken
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -50,7 +50,11 @@ def _lessons_attrs(offset: int) -> Callable[[dict[str, Any], date], dict[str, An
     def attrs(acc: dict[str, Any], today: date) -> dict[str, Any]:
         day = today + timedelta(days=offset)
         items = _day(acc, day)
-        return {"date": day.isoformat(), "lessons": items, "summary": spoken(items)}
+        extra = events_on(acc, day)
+        text = spoken(items)
+        if extra:
+            text = (text + " + " if text else "") + events_text(extra)
+        return {"date": day.isoformat(), "lessons": items, "events": extra, "summary": text}
     return attrs
 
 
