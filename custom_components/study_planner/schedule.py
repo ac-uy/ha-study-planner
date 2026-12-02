@@ -17,6 +17,7 @@ _ALIASES = {
 }
 _TODAY = {"today", "hoy"}
 _TOMORROW = {"tomorrow", "mañana", "manana"}
+_AFTER_TOMORROW = {"day after tomorrow", "pasado mañana", "pasado manana"}
 
 
 def resolve_day(text: str | None, today: date) -> date | None:
@@ -28,6 +29,8 @@ def resolve_day(text: str | None, today: date) -> date | None:
         return today
     if word in _TOMORROW:
         return today + timedelta(days=1)
+    if word in _AFTER_TOMORROW:
+        return today + timedelta(days=2)
     idx = _ALIASES.get(word)
     if idx is None:
         return None

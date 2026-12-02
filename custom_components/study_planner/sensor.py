@@ -8,7 +8,7 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -64,7 +64,33 @@ def _tasks_attrs(key: str) -> Callable[[dict[str, Any], date], dict[str, Any]]:
 def _study_attrs(acc: dict[str, Any], _today: date) -> dict[str, Any]:
     study = acc.get("studyThisWeek") or {}
     goal = study.get("goalMinutes") or 0
-    return {"goal_minutes": goal, "percent_of_goal": round(100 * (study.get("minutes") or 0) / goal) if goal else None}
+    extra = acc.get("study") or {}
+    return {
+        "goal_minutes": goal,
+        "percent_of_goal": round(100 * (study.get("minutes") or 0) / goal) if goal else None,
+        # Chart data for the dashboard: minutes per day (14 days), per week (8 weeks), by subject (30 days) and goals.
+        "daily": extra.get("daily") or [],
+        "weeks": extra.get("weeks") or [],
+        "by_subject": extra.get("bySubject") or [],
+        "goals": extra.get("goals") or [],
+    }
+
+
+def _week_percent(acc: dict[str, Any], _today: date) -> int | None:
+    study = acc.get("studyThisWeek") or {}
+    goal = study.get("goalMinutes") or 0
+    return min(100, round(100 * (study.get("minutes") or 0) / goal)) if goal else None
+
+
+def _exams_attrs(acc: dict[str, Any], today: date) -> dict[str, Any]:
+    exams = acc.get("exams") or []
+    out = []
+    for e in exams:
+        try:
+            out.append({**e, "days_left": (date.fromisoformat(e["date"]) - today).days})
+        except (KeyError, ValueError):
+            continue
+    return {"exams": out}
 
 
 DESCRIPTIONS: tuple[PlannerSensorDescription, ...] = (
@@ -87,6 +113,24 @@ DESCRIPTIONS: tuple[PlannerSensorDescription, ...] = (
     PlannerSensorDescription(
         key="tasks_overdue", translation_key="tasks_overdue",
         value_fn=lambda acc, _t: len(acc.get("tasksOverdue") or []), attrs_fn=_tasks_attrs("tasksOverdue"),
+    ),
+    PlannerSensorDescription(
+        key="upcoming_exams", translation_key="upcoming_exams",
+        value_fn=lambda acc, _t: len(acc.get("exams") or []), attrs_fn=_exams_attrs,
+    ),
+    PlannerSensorDescription(
+        key="study_minutes_today", translation_key="study_minutes_today",
+        device_class=SensorDeviceClass.DURATION, native_unit_of_measurement=UnitOfTime.MINUTES,
+        value_fn=lambda acc, _t: (acc.get("study") or {}).get("today", 0),
+    ),
+    PlannerSensorDescription(
+        key="study_streak", translation_key="study_streak",
+        native_unit_of_measurement=UnitOfTime.DAYS,
+        value_fn=lambda acc, _t: (acc.get("study") or {}).get("streak", 0),
+    ),
+    PlannerSensorDescription(
+        key="study_week_percent", translation_key="study_week_percent",
+        native_unit_of_measurement=PERCENTAGE, value_fn=_week_percent,
     ),
     PlannerSensorDescription(
         key="study_minutes_week", translation_key="study_minutes_week",

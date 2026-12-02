@@ -30,7 +30,15 @@
       "tasks_due_soon": { "name": "Tareas próximas" },
       "tasks_overdue": { "name": "Tareas atrasadas" },
       "study_minutes_week": { "name": "Estudio esta semana" },
+      "upcoming_exams": { "name": "Próximos exámenes" },
+      "study_minutes_today": { "name": "Estudio hoy" },
+      "study_streak": { "name": "Racha de estudio" },
+      "study_week_percent": { "name": "Objetivo semanal" },
       "last_updated": { "name": "Última actualización" }
+    },
+    "calendar": {
+      "agenda": { "name": "Agenda" },
+      "horario": { "name": "Horario" }
     }
   },
   "services": {

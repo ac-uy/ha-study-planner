@@ -15,7 +15,7 @@ from .const import DOMAIN, SERVICE_GET_SCHEDULE
 from .coordinator import StudyPlannerCoordinator
 from .schedule import find_next, lessons, matches, resolve_day, spoken
 
-PLATFORMS = ["sensor"]
+PLATFORMS = ["sensor", "calendar"]
 
 SCHEDULE_SCHEMA = vol.Schema(
     {

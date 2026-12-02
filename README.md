@@ -23,6 +23,15 @@ One device per child (a parent account gets one per linked child), refreshed eve
 | Overdue tasks | number | tasks, summary |
 | Study this week | minutes | goal_minutes, percent_of_goal |
 
+| Upcoming exams | number | exams (subject, title, date, days_left) |
+| Study today | minutes | |
+| Study streak | days | |
+| Weekly goal | % | |
+
+The "Study this week" sensor also carries chart data: `daily` (14 days), `weeks` (8 weeks), `by_subject` (30 days) and `goals`. For example, an ApexCharts column chart can use `data_generator: return entity.attributes.daily.map(d => [new Date(d.date + 'T12:00:00').getTime(), d.minutes]);`.
+
+Two calendars per child: **Agenda** (exams and tasks with a due date) and **Timetable** (each school day's lessons). Both work with the built-in calendar card.
+
 Plus **Last updated** (diagnostic). It is the time the server built the data. If someone asks why a change is missing, the answer is: the data refreshes every 5 minutes, wait for the next update.
 
 ## Service: `study_planner.get_schedule`
