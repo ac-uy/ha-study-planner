@@ -4,7 +4,7 @@ Shows a student's timetable, next exam, tasks and study time from the [Study Pla
 
 ## Install
 
-1. HACS, three-dot menu, Custom repositories, add `https://github.com/ac-uy/ha-study-planner` as an Integration. Download it and restart Home Assistant.
+1. Home Assistant 2026.11 or newer: Settings, **Marketplace**, add `https://github.com/ac-uy/ha-study-planner` as a custom repository (category Integration), download it and restart Home Assistant. On older versions use HACS the same way (Custom repositories).
 2. In the Study Planner app open **Integrations**, press **Generate token** and copy the **connection code**. Every account (child or parent) has its own token. A parent's token covers all their children.
 3. In Home Assistant: Settings, Devices & services, Add integration, **Study Planner**. Paste the code.
 
