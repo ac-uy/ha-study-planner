@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Study Planner",
+        "description": "En la app Study Planner abre Integraciones, genera un token y copia el código de conexión. Pégalo aquí.",
+        "data": { "code": "Código de conexión" }
+      },
+      "reauth_confirm": {
+        "title": "Conectar de nuevo",
+        "description": "El token se rotó o se revocó. Pega el nuevo código de conexión.",
+        "data": { "code": "Código de conexión" }
+      }
+    },
+    "error": {
+      "invalid_code": "Eso no es un código de conexión. Cópialo de nuevo desde la app.",
+      "invalid_auth": "El token no es válido. Puede que se haya rotado o revocado.",
+      "cannot_connect": "No se pudo conectar con Study Planner. Inténtalo de nuevo en un momento."
+    },
+    "abort": {
+      "already_configured": "Esta cuenta ya está configurada.",
+      "reauth_successful": "Conectado de nuevo."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_exam": { "name": "Próximo examen" },
+      "lessons_today": { "name": "Clases hoy" },
+      "lessons_tomorrow": { "name": "Clases mañana" },
+      "tasks_due_soon": { "name": "Tareas próximas" },
+      "tasks_overdue": { "name": "Tareas atrasadas" },
+      "study_minutes_week": { "name": "Estudio esta semana" },
+      "last_updated": { "name": "Última actualización" }
+    }
+  },
+  "services": {
+    "get_schedule": {
+      "name": "Consultar horario",
+      "description": "Devuelve las clases de un día, o la próxima clase de una asignatura, de un hijo o de todos.",
+      "fields": {
+        "child": { "name": "Hijo/a", "description": "Nombre, o parte del nombre. Vacío para todos." },
+        "day": { "name": "Día", "description": "hoy, mañana o el nombre de un día, en español o inglés. Vacío es hoy." },
+        "subject": { "name": "Asignatura", "description": "Parte del nombre de la asignatura, por ejemplo gimnasia. Sin día busca la próxima clase de esa asignatura." }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+get_schedule:
+  fields:
+    child:
+      example: "Alex"
+      selector:
+        text:
+    day:
+      example: "wednesday"
+      selector:
+        text:
+    subject:
+      example: "gym"
+      selector:
+        text:

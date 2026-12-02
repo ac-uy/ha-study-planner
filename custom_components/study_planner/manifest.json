@@ -1,0 +1,13 @@
+{
+  "domain": "study_planner",
+  "name": "Study Planner",
+  "codeowners": ["@ac-uy"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/ac-uy/ha-study-planner",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/ac-uy/ha-study-planner/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,47 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Study Planner",
+        "description": "In the Study Planner app open Integrations, generate a token and copy the connection code. Paste it here.",
+        "data": { "code": "Connection code" }
+      },
+      "reauth_confirm": {
+        "title": "Connect again",
+        "description": "The token was rotated or revoked. Paste the new connection code.",
+        "data": { "code": "Connection code" }
+      }
+    },
+    "error": {
+      "invalid_code": "That is not a connection code. Copy it again from the app.",
+      "invalid_auth": "The token is not valid. It may have been rotated or revoked.",
+      "cannot_connect": "Could not reach Study Planner. Try again in a moment."
+    },
+    "abort": {
+      "already_configured": "This account is already set up.",
+      "reauth_successful": "Connected again."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_exam": { "name": "Next exam" },
+      "lessons_today": { "name": "Lessons today" },
+      "lessons_tomorrow": { "name": "Lessons tomorrow" },
+      "tasks_due_soon": { "name": "Tasks due soon" },
+      "tasks_overdue": { "name": "Overdue tasks" },
+      "study_minutes_week": { "name": "Study this week" },
+      "last_updated": { "name": "Last updated" }
+    }
+  },
+  "services": {
+    "get_schedule": {
+      "name": "Get schedule",
+      "description": "Returns the lessons of a day, or the next lesson of a subject, for one child or all of them.",
+      "fields": {
+        "child": { "name": "Child", "description": "Name, or part of it. Leave empty for everyone." },
+        "day": { "name": "Day", "description": "today, tomorrow or a weekday name, in English or Spanish. Empty means today." },
+        "subject": { "name": "Subject", "description": "Part of a subject name, for example gym. Without a day it finds the next lesson of that subject." }
+      }
+    }
+  }
+}
